@@ -1,0 +1,2266 @@
+{
+  "cloudEndpoint": "https://halongbaycruise.info/mcp?src=mcp",
+  "description": "Halong, Lan Ha and Bai Tu Long Bay cruises: bays compared, official fees, months and storm stops.",
+  "homepage": "https://halongbaycruise.info",
+  "identifier": "halong-bay-cruise-planner",
+  "name": "Halong Bay Cruise Planner",
+  "prompts": [],
+  "resources": [
+    {
+      "uri": "ui://halong/bays-4f768ae7.html",
+      "name": "bays-view",
+      "title": "Bay comparison",
+      "description": "Side-by-side card of Halong Bay, Lan Ha Bay, Bai Tu Long Bay and Cat Ba: ports, official fee, overnight areas, kayaking and crowds, with the verdict and the facts behind it.",
+      "mimeType": "text/html;profile=mcp-app",
+      "_meta": {
+        "ui": {
+          "prefersBorder": true,
+          "csp": {
+            "connectDomains": [],
+            "resourceDomains": [
+              "https://halongbaycruise.info"
+            ]
+          }
+        },
+        "openai/widgetDescription": "Side-by-side card of Halong Bay, Lan Ha Bay, Bai Tu Long Bay and Cat Ba: ports, official fee, overnight areas, kayaking and crowds, with the verdict and the facts behind it."
+      }
+    },
+    {
+      "uri": "ui://halong/month-62deef2a.html",
+      "name": "month-view",
+      "title": "Month card",
+      "description": "A month card for a Halong Bay cruise: storms within 150 km, chance a 1-night cruise is stopped, rain, fog, air and sea temperature, with a verdict and an optional second month.",
+      "mimeType": "text/html;profile=mcp-app",
+      "_meta": {
+        "ui": {
+          "prefersBorder": true,
+          "csp": {
+            "connectDomains": [],
+            "resourceDomains": [
+              "https://halongbaycruise.info"
+            ]
+          }
+        },
+        "openai/widgetDescription": "A month card for a Halong Bay cruise: storms within 150 km, chance a 1-night cruise is stopped, rain, fog, air and sea temperature, with a verdict and an optional second month."
+      }
+    }
+  ],
+  "tools": [
+    {
+      "name": "compare_bays",
+      "title": "Compare Halong, Lan Ha, Bai Tu Long and Cat Ba",
+      "description": "Use this when someone is choosing where to cruise in the Halong Bay area: Halong Bay, Lan Ha Bay, Bai Tu Long Bay or Cat Ba Island, for a day trip, one night or two nights. Returns per bay the departure ports, the official routes with their stops (caves such as Sung Sot or Thien Cung, Ti Top Island, fishing villages), the overnight anchorage areas and the time boats must anchor, the official adult sightseeing fee in VND, whether kayaking is allowed, how crowded it is, and whether boats carry an official rating; then a verdict (pick one, unless...), the facts behind it and what would change it, and shows a comparison card. Also for: is a day trip worth it, which port a day cruise leaves from, is Bai Tu Long less crowded, cruise or own kayak on Cat Ba, boat safety ratings. Not for getting there from Hanoi (buses, transfers, travel times), visas, health, booking or refunds. Examples: \"Lan Ha Bay or Halong Bay for an overnight cruise?\" / \"Is Bai Tu Long Bay less crowded than Halong Bay?\"",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "bays": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "items": {
+              "type": "string",
+              "enum": [
+                "halong",
+                "lan_ha",
+                "bai_tu_long",
+                "cat_ba"
+              ]
+            },
+            "description": "Bays to compare: halong, lan_ha, bai_tu_long, cat_ba (default halong, lan_ha, bai_tu_long)."
+          },
+          "trip": {
+            "type": "string",
+            "enum": [
+              "day",
+              "1_night",
+              "2_nights"
+            ],
+            "description": "day, 1_night (default) or 2_nights."
+          },
+          "month": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12,
+            "description": "Optional travel month 1 to 12, adds the storm risk to what would change the pick."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "trip": {
+            "type": "string"
+          },
+          "trip_label": {
+            "type": "string"
+          },
+          "month": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "bays": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "bay": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "ports": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "ports_ref": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "fact_id": {
+                      "type": "string"
+                    },
+                    "as_of": {
+                      "type": "string"
+                    },
+                    "confirmed": {
+                      "type": "boolean"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "fact_id",
+                    "as_of",
+                    "confirmed",
+                    "text"
+                  ],
+                  "additionalProperties": false
+                },
+                "official_routes": {
+                  "type": "object",
+                  "properties": {
+                    "count": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "value": {
+                          "type": "number"
+                        },
+                        "fact_id": {
+                          "type": "string"
+                        },
+                        "as_of": {
+                          "type": "string"
+                        },
+                        "confirmed": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "value",
+                        "fact_id",
+                        "as_of",
+                        "confirmed"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "routes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "type": "string"
+                          },
+                          "stops": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "overnight": {
+                            "type": "boolean"
+                          },
+                          "fact_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "as_of": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "code",
+                          "stops",
+                          "overnight",
+                          "fact_id",
+                          "as_of"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "count",
+                    "text",
+                    "routes"
+                  ],
+                  "additionalProperties": false
+                },
+                "overnight_areas": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "route": {
+                        "type": "string"
+                      },
+                      "areas": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "fact_id": {
+                        "type": "string"
+                      },
+                      "as_of": {
+                        "type": "string"
+                      },
+                      "confirmed": {
+                        "type": "boolean"
+                      },
+                      "note": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "route",
+                      "areas",
+                      "fact_id",
+                      "as_of",
+                      "confirmed",
+                      "note"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "fee": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "min_vnd": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "value": {
+                          "type": "number"
+                        },
+                        "fact_id": {
+                          "type": "string"
+                        },
+                        "as_of": {
+                          "type": "string"
+                        },
+                        "confirmed": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "value",
+                        "fact_id",
+                        "as_of",
+                        "confirmed"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "max_vnd": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "value": {
+                          "type": "number"
+                        },
+                        "fact_id": {
+                          "type": "string"
+                        },
+                        "as_of": {
+                          "type": "string"
+                        },
+                        "confirmed": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "value",
+                        "fact_id",
+                        "as_of",
+                        "confirmed"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "by_route": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "route": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "type": "number"
+                          },
+                          "fact_id": {
+                            "type": "string"
+                          },
+                          "as_of": {
+                            "type": "string"
+                          },
+                          "confirmed": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "route",
+                          "value",
+                          "fact_id",
+                          "as_of",
+                          "confirmed"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "refs": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "fact_id": {
+                            "type": "string"
+                          },
+                          "as_of": {
+                            "type": "string"
+                          },
+                          "confirmed": {
+                            "type": "boolean"
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "fact_id",
+                          "as_of",
+                          "confirmed",
+                          "text"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "min_vnd",
+                    "max_vnd",
+                    "by_route",
+                    "refs",
+                    "text"
+                  ],
+                  "additionalProperties": false
+                },
+                "kayak": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "refs": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "fact_id": {
+                            "type": "string"
+                          },
+                          "as_of": {
+                            "type": "string"
+                          },
+                          "confirmed": {
+                            "type": "boolean"
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "fact_id",
+                          "as_of",
+                          "confirmed",
+                          "text"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "text",
+                    "refs"
+                  ],
+                  "additionalProperties": false
+                },
+                "crowd": {
+                  "type": "object",
+                  "properties": {
+                    "text": {
+                      "type": "string"
+                    },
+                    "refs": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "fact_id": {
+                            "type": "string"
+                          },
+                          "as_of": {
+                            "type": "string"
+                          },
+                          "confirmed": {
+                            "type": "boolean"
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "fact_id",
+                          "as_of",
+                          "confirmed",
+                          "text"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "text",
+                    "refs"
+                  ],
+                  "additionalProperties": false
+                },
+                "boat_rating": {
+                  "type": "object",
+                  "properties": {
+                    "text": {
+                      "type": "string"
+                    },
+                    "refs": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "fact_id": {
+                            "type": "string"
+                          },
+                          "as_of": {
+                            "type": "string"
+                          },
+                          "confirmed": {
+                            "type": "boolean"
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "fact_id",
+                          "as_of",
+                          "confirmed",
+                          "text"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "text",
+                    "refs"
+                  ],
+                  "additionalProperties": false
+                },
+                "extra": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "text": {
+                      "type": "string"
+                    },
+                    "fee": {
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "text",
+                    "fee"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "bay",
+                "name",
+                "ports",
+                "ports_ref",
+                "official_routes",
+                "overnight_areas",
+                "fee",
+                "kayak",
+                "crowd",
+                "boat_rating",
+                "extra"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "verdict": {
+            "type": "object",
+            "properties": {
+              "pick": {
+                "type": "string"
+              },
+              "pick_name": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "unless": {
+                "type": "string"
+              },
+              "facts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "fact_id": {
+                      "type": "string"
+                    },
+                    "as_of": {
+                      "type": "string"
+                    },
+                    "confirmed": {
+                      "type": "boolean"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "fact_id",
+                    "as_of",
+                    "confirmed",
+                    "text"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "would_change": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "pick",
+              "pick_name",
+              "text",
+              "unless",
+              "facts",
+              "would_change"
+            ],
+            "additionalProperties": false
+          },
+          "checked": {
+            "type": "string"
+          },
+          "link": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "trip",
+          "trip_label",
+          "month",
+          "bays",
+          "verdict",
+          "checked",
+          "link"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "title": "Compare Halong, Lan Ha, Bai Tu Long and Cat Ba"
+      },
+      "_meta": {
+        "openai/outputTemplate": "ui://halong/bays-4f768ae7.html",
+        "openai/toolInvocation/invoking": "Comparing the bays",
+        "openai/toolInvocation/invoked": "Bays compared",
+        "openai/widgetAccessible": false,
+        "ui": {
+          "resourceUri": "ui://halong/bays-4f768ae7.html"
+        },
+        "ui/resourceUri": "ui://halong/bays-4f768ae7.html"
+      }
+    },
+    {
+      "name": "plan_month",
+      "title": "Halong Bay month planner",
+      "description": "Use this when someone asks what a month is like for a Halong Bay, Lan Ha Bay or Bai Tu Long Bay cruise, or which of two months is better: storms passing near the bay since 1991 and the chance a 1-night cruise is stopped, rain, fog days, mean air and sea temperature (is it too cold to swim), and the storm stop notices on record for that month. Returns a verdict (good, fair or risky), the comparison when two months are given, the facts with their IDs and what would change it, and shows a month card. Also for: fog in March, clear skies in December or January, swimming in winter, typhoon season. Not for daily weather forecasts, transfers, visas, health, booking or refunds. Examples: \"Is it too cold to swim in Halong Bay in January?\" / \"Mid December or late January for clear skies on Halong Bay?\"",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12,
+            "description": "Travel month 1 to 12 (required)."
+          },
+          "compare_month": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12,
+            "description": "Optional second month 1 to 12 to compare with."
+          }
+        },
+        "required": [
+          "month"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "object",
+            "properties": {
+              "month": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              },
+              "storms_150km": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  },
+                  "key": {
+                    "type": "string"
+                  },
+                  "as_of": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "value",
+                  "key",
+                  "as_of"
+                ],
+                "additionalProperties": false
+              },
+              "storms_350km": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  },
+                  "key": {
+                    "type": "string"
+                  },
+                  "as_of": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "value",
+                  "key",
+                  "as_of"
+                ],
+                "additionalProperties": false
+              },
+              "years_with_storm_150km": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  },
+                  "key": {
+                    "type": "string"
+                  },
+                  "as_of": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "value",
+                  "key",
+                  "as_of"
+                ],
+                "additionalProperties": false
+              },
+              "rain_mm": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  },
+                  "key": {
+                    "type": "string"
+                  },
+                  "as_of": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "value",
+                  "key",
+                  "as_of"
+                ],
+                "additionalProperties": false
+              },
+              "fog_days": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  },
+                  "key": {
+                    "type": "string"
+                  },
+                  "as_of": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "value",
+                  "key",
+                  "as_of"
+                ],
+                "additionalProperties": false
+              },
+              "air_mean_c": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  },
+                  "key": {
+                    "type": "string"
+                  },
+                  "as_of": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "value",
+                  "key",
+                  "as_of"
+                ],
+                "additionalProperties": false
+              },
+              "sea_c": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  },
+                  "fact_id": {
+                    "type": "string"
+                  },
+                  "as_of": {
+                    "type": "string"
+                  },
+                  "confirmed": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "value",
+                  "fact_id",
+                  "as_of",
+                  "confirmed"
+                ],
+                "additionalProperties": false
+              },
+              "classes": {
+                "type": "object",
+                "properties": {
+                  "storms": {
+                    "type": "string"
+                  },
+                  "rain": {
+                    "type": "string"
+                  },
+                  "fog": {
+                    "type": "string"
+                  },
+                  "air": {
+                    "type": "string"
+                  },
+                  "sea": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "storms",
+                  "rain",
+                  "fog",
+                  "air",
+                  "sea"
+                ],
+                "additionalProperties": false
+              },
+              "stop_odds_1_night": {
+                "type": "object",
+                "properties": {
+                  "low": {
+                    "type": "number"
+                  },
+                  "high": {
+                    "type": "number"
+                  },
+                  "key": {
+                    "type": "string"
+                  },
+                  "as_of": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "low",
+                  "high",
+                  "key",
+                  "as_of",
+                  "text"
+                ],
+                "additionalProperties": false
+              },
+              "notices": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "fact_id": {
+                      "type": "string"
+                    },
+                    "as_of": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "date",
+                    "name",
+                    "fact_id",
+                    "as_of"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "verdict": {
+                "type": "object",
+                "properties": {
+                  "rating": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "rating",
+                  "text"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "month",
+              "name",
+              "storms_150km",
+              "storms_350km",
+              "years_with_storm_150km",
+              "rain_mm",
+              "fog_days",
+              "air_mean_c",
+              "sea_c",
+              "classes",
+              "stop_odds_1_night",
+              "notices",
+              "verdict"
+            ],
+            "additionalProperties": false
+          },
+          "compare_month": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "month": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              },
+              "storms_150km": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  },
+                  "key": {
+                    "type": "string"
+                  },
+                  "as_of": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "value",
+                  "key",
+                  "as_of"
+                ],
+                "additionalProperties": false
+              },
+              "storms_350km": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  },
+                  "key": {
+                    "type": "string"
+                  },
+                  "as_of": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "value",
+                  "key",
+                  "as_of"
+                ],
+                "additionalProperties": false
+              },
+              "years_with_storm_150km": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  },
+                  "key": {
+                    "type": "string"
+                  },
+                  "as_of": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "value",
+                  "key",
+                  "as_of"
+                ],
+                "additionalProperties": false
+              },
+              "rain_mm": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  },
+                  "key": {
+                    "type": "string"
+                  },
+                  "as_of": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "value",
+                  "key",
+                  "as_of"
+                ],
+                "additionalProperties": false
+              },
+              "fog_days": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  },
+                  "key": {
+                    "type": "string"
+                  },
+                  "as_of": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "value",
+                  "key",
+                  "as_of"
+                ],
+                "additionalProperties": false
+              },
+              "air_mean_c": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  },
+                  "key": {
+                    "type": "string"
+                  },
+                  "as_of": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "value",
+                  "key",
+                  "as_of"
+                ],
+                "additionalProperties": false
+              },
+              "sea_c": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  },
+                  "fact_id": {
+                    "type": "string"
+                  },
+                  "as_of": {
+                    "type": "string"
+                  },
+                  "confirmed": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "value",
+                  "fact_id",
+                  "as_of",
+                  "confirmed"
+                ],
+                "additionalProperties": false
+              },
+              "classes": {
+                "type": "object",
+                "properties": {
+                  "storms": {
+                    "type": "string"
+                  },
+                  "rain": {
+                    "type": "string"
+                  },
+                  "fog": {
+                    "type": "string"
+                  },
+                  "air": {
+                    "type": "string"
+                  },
+                  "sea": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "storms",
+                  "rain",
+                  "fog",
+                  "air",
+                  "sea"
+                ],
+                "additionalProperties": false
+              },
+              "stop_odds_1_night": {
+                "type": "object",
+                "properties": {
+                  "low": {
+                    "type": "number"
+                  },
+                  "high": {
+                    "type": "number"
+                  },
+                  "key": {
+                    "type": "string"
+                  },
+                  "as_of": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "low",
+                  "high",
+                  "key",
+                  "as_of",
+                  "text"
+                ],
+                "additionalProperties": false
+              },
+              "notices": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "fact_id": {
+                      "type": "string"
+                    },
+                    "as_of": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "date",
+                    "name",
+                    "fact_id",
+                    "as_of"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "verdict": {
+                "type": "object",
+                "properties": {
+                  "rating": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "rating",
+                  "text"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "month",
+              "name",
+              "storms_150km",
+              "storms_350km",
+              "years_with_storm_150km",
+              "rain_mm",
+              "fog_days",
+              "air_mean_c",
+              "sea_c",
+              "classes",
+              "stop_odds_1_night",
+              "notices",
+              "verdict"
+            ],
+            "additionalProperties": false
+          },
+          "verdict": {
+            "type": "object",
+            "properties": {
+              "rating": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "rating",
+              "text"
+            ],
+            "additionalProperties": false
+          },
+          "comparison": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "better": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "rule": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "better",
+              "rule",
+              "text"
+            ],
+            "additionalProperties": false
+          },
+          "facts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "fact_id": {
+                  "type": "string"
+                },
+                "as_of": {
+                  "type": "string"
+                },
+                "confirmed": {
+                  "type": "boolean"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "fact_id",
+                "as_of",
+                "confirmed",
+                "text"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "would_change": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "basis": {
+            "type": "object",
+            "properties": {
+              "storms": {
+                "type": "string"
+              },
+              "station": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "storms",
+              "station"
+            ],
+            "additionalProperties": false
+          },
+          "checked": {
+            "type": "string"
+          },
+          "link": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "month",
+          "compare_month",
+          "verdict",
+          "comparison",
+          "facts",
+          "would_change",
+          "basis",
+          "checked",
+          "link"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "title": "Halong Bay month planner"
+      },
+      "_meta": {
+        "openai/outputTemplate": "ui://halong/month-62deef2a.html",
+        "openai/toolInvocation/invoking": "Reading the month",
+        "openai/toolInvocation/invoked": "Month ready",
+        "openai/widgetAccessible": false,
+        "ui": {
+          "resourceUri": "ui://halong/month-62deef2a.html"
+        },
+        "ui/resourceUri": "ui://halong/month-62deef2a.html"
+      }
+    },
+    {
+      "name": "trip_costs",
+      "title": "Halong Bay cruise fees and costs",
+      "description": "Use this when someone asks what a Halong Bay, Lan Ha Bay, Bai Tu Long Bay or Cat Ba cruise costs: the official sightseeing fee per person in VND for a day trip or 1 to 3 nights, by route, what children and seniors pay (give the ages), the group total, how nights are counted, typical cruise package costs per person, how many listings include the bay fee, and what to check in a quote. Also for: 1 night or 2 nights, do kids pay the fee, are Lan Ha fees lower, are entrance fees included. Not for transfers from Hanoi, visas, health, booking a specific boat or refunds. Examples: \"What does a 1-night Halong Bay cruise cost per person, and is the bay fee included?\" / \"Do kids aged 5 and 12 pay the Halong Bay fee?\"",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "bay": {
+            "type": "string",
+            "enum": [
+              "halong",
+              "lan_ha",
+              "bai_tu_long",
+              "cat_ba"
+            ],
+            "description": "halong (default), lan_ha, bai_tu_long or cat_ba."
+          },
+          "nights": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3,
+            "description": "Nights on board: 0 (day trip) to 3 (default 1)."
+          },
+          "ages": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 110
+            },
+            "description": "Ages of everyone in the group, e.g. [40, 38, 12, 5]. Default one adult."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "bay": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "nights": {
+            "type": "integer"
+          },
+          "fee": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string"
+              },
+              "min_vnd": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  },
+                  "fact_id": {
+                    "type": "string"
+                  },
+                  "as_of": {
+                    "type": "string"
+                  },
+                  "confirmed": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "value",
+                  "fact_id",
+                  "as_of",
+                  "confirmed"
+                ],
+                "additionalProperties": false
+              },
+              "max_vnd": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  },
+                  "fact_id": {
+                    "type": "string"
+                  },
+                  "as_of": {
+                    "type": "string"
+                  },
+                  "confirmed": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "value",
+                  "fact_id",
+                  "as_of",
+                  "confirmed"
+                ],
+                "additionalProperties": false
+              },
+              "by_route": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "route": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "number"
+                    },
+                    "fact_id": {
+                      "type": "string"
+                    },
+                    "as_of": {
+                      "type": "string"
+                    },
+                    "confirmed": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "route",
+                    "value",
+                    "fact_id",
+                    "as_of",
+                    "confirmed"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "refs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "fact_id": {
+                      "type": "string"
+                    },
+                    "as_of": {
+                      "type": "string"
+                    },
+                    "confirmed": {
+                      "type": "boolean"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "fact_id",
+                    "as_of",
+                    "confirmed",
+                    "text"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "min_vnd",
+              "max_vnd",
+              "by_route",
+              "refs",
+              "text"
+            ],
+            "additionalProperties": false
+          },
+          "travelers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "age": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "category": {
+                  "type": "string"
+                },
+                "fee_vnd": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "min": {
+                      "type": "number"
+                    },
+                    "max": {
+                      "type": "number"
+                    },
+                    "key": {
+                      "type": "string"
+                    },
+                    "from": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "as_of": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "min",
+                    "max",
+                    "key",
+                    "from",
+                    "as_of"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "age",
+                "category",
+                "fee_vnd"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "total_vnd": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "min": {
+                "type": "number"
+              },
+              "max": {
+                "type": "number"
+              },
+              "key": {
+                "type": "string"
+              },
+              "from": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "as_of": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "min",
+              "max",
+              "key",
+              "from",
+              "as_of"
+            ],
+            "additionalProperties": false
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "fact_id": {
+                  "type": "string"
+                },
+                "as_of": {
+                  "type": "string"
+                },
+                "confirmed": {
+                  "type": "boolean"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "fact_id",
+                "as_of",
+                "confirmed",
+                "text"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "night_rule": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "fact_id": {
+                "type": "string"
+              },
+              "as_of": {
+                "type": "string"
+              },
+              "confirmed": {
+                "type": "boolean"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "fact_id",
+              "as_of",
+              "confirmed",
+              "text"
+            ],
+            "additionalProperties": false
+          },
+          "extra": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "fee": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "text",
+              "fee"
+            ],
+            "additionalProperties": false
+          },
+          "typical_prices": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "basis": {
+                "type": "string"
+              },
+              "groups": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "group": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "nights": {
+                      "type": "integer"
+                    },
+                    "n": {
+                      "type": "integer"
+                    },
+                    "min_usd": {
+                      "type": "number"
+                    },
+                    "median_usd": {
+                      "type": "number"
+                    },
+                    "max_usd": {
+                      "type": "number"
+                    },
+                    "fee_in_price": {
+                      "type": "object"
+                    },
+                    "key": {
+                      "type": "string"
+                    },
+                    "as_of": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "group",
+                    "label",
+                    "nights",
+                    "n",
+                    "min_usd",
+                    "median_usd",
+                    "max_usd",
+                    "fee_in_price",
+                    "key",
+                    "as_of"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "label",
+              "basis",
+              "groups"
+            ],
+            "additionalProperties": false
+          },
+          "quote_check": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "checked": {
+            "type": "string"
+          },
+          "link": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "bay",
+          "name",
+          "nights",
+          "fee",
+          "travelers",
+          "total_vnd",
+          "rules",
+          "night_rule",
+          "extra",
+          "typical_prices",
+          "quote_check",
+          "checked",
+          "link"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "title": "Halong Bay cruise fees and costs"
+      }
+    },
+    {
+      "name": "storm_suspensions",
+      "title": "Halong Bay storm suspensions",
+      "description": "Use this when someone asks why a Halong Bay or Lan Ha Bay cruise was canceled or may be stopped for a storm or typhoon: who orders the stop (the port authority), whether there is a wind threshold, the dated stop notices and how long they lasted, how routes reopened after Typhoon Yagi, which months have the most storms, and what to ask the operator. Filter by month or year. Refund and rebooking terms are the operator's; the result promises none. Also for: is a storm cancellation legit, typhoon months. Not for weather forecasts, transfers, visas, health, booking or claiming a refund. Examples: \"My Halong Bay cruise was canceled for a storm: who decides?\" / \"Which months are Halong Bay cruises most often stopped for typhoons?\"",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12,
+            "description": "Optional month 1 to 12."
+          },
+          "year": {
+            "type": "integer",
+            "minimum": 2024,
+            "maximum": 2100,
+            "description": "Optional year of the notices, from 2024. A year with no notices returns an empty list."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "year": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "who_decides": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "refs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "fact_id": {
+                      "type": "string"
+                    },
+                    "as_of": {
+                      "type": "string"
+                    },
+                    "confirmed": {
+                      "type": "boolean"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "fact_id",
+                    "as_of",
+                    "confirmed",
+                    "text"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "text",
+              "refs"
+            ],
+            "additionalProperties": false
+          },
+          "threshold": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "refs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "fact_id": {
+                      "type": "string"
+                    },
+                    "as_of": {
+                      "type": "string"
+                    },
+                    "confirmed": {
+                      "type": "boolean"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "fact_id",
+                    "as_of",
+                    "confirmed",
+                    "text"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "text",
+              "refs"
+            ],
+            "additionalProperties": false
+          },
+          "wave_rule": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "refs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "fact_id": {
+                      "type": "string"
+                    },
+                    "as_of": {
+                      "type": "string"
+                    },
+                    "confirmed": {
+                      "type": "boolean"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "fact_id",
+                    "as_of",
+                    "confirmed",
+                    "text"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "text",
+              "refs"
+            ],
+            "additionalProperties": false
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "start": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "end": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "end_rule": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "scope": {
+                  "type": "string"
+                },
+                "hours": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "value": {
+                      "type": "number"
+                    },
+                    "key": {
+                      "type": "string"
+                    },
+                    "as_of": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "key",
+                    "as_of"
+                  ],
+                  "additionalProperties": false
+                },
+                "reopen": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "string"
+                      },
+                      "routes": {
+                        "type": "string"
+                      },
+                      "fact_id": {
+                        "type": "string"
+                      },
+                      "as_of": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "date",
+                      "routes",
+                      "fact_id",
+                      "as_of"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "fact_id": {
+                  "type": "string"
+                },
+                "as_of": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "start",
+                "end",
+                "end_rule",
+                "scope",
+                "hours",
+                "reopen",
+                "fact_id",
+                "as_of"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "reopenings": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "refs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "fact_id": {
+                      "type": "string"
+                    },
+                    "as_of": {
+                      "type": "string"
+                    },
+                    "confirmed": {
+                      "type": "boolean"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "fact_id",
+                    "as_of",
+                    "confirmed",
+                    "text"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "text",
+              "refs"
+            ],
+            "additionalProperties": false
+          },
+          "storm_share": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "month": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "share_pct": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "number"
+                    },
+                    "key": {
+                      "type": "string"
+                    },
+                    "as_of": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "key",
+                    "as_of"
+                  ],
+                  "additionalProperties": false
+                },
+                "class": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "month",
+                "name",
+                "share_pct",
+                "class"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "notices_total": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "value": {
+                "type": "number"
+              },
+              "fact_id": {
+                "type": "string"
+              },
+              "as_of": {
+                "type": "string"
+              },
+              "confirmed": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "value",
+              "fact_id",
+              "as_of",
+              "confirmed"
+            ],
+            "additionalProperties": false
+          },
+          "early_end": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "fact_id": {
+                "type": "string"
+              },
+              "as_of": {
+                "type": "string"
+              },
+              "confirmed": {
+                "type": "boolean"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "fact_id",
+              "as_of",
+              "confirmed",
+              "text"
+            ],
+            "additionalProperties": false
+          },
+          "refunds": {
+            "type": "string"
+          },
+          "ask_operator": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "checked": {
+            "type": "string"
+          },
+          "link": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "month",
+          "year",
+          "who_decides",
+          "threshold",
+          "wave_rule",
+          "events",
+          "reopenings",
+          "storm_share",
+          "notices_total",
+          "early_end",
+          "refunds",
+          "ask_operator",
+          "checked",
+          "link"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "title": "Halong Bay storm suspensions"
+      }
+    }
+  ],
+  "version": "1.0.0"
+}

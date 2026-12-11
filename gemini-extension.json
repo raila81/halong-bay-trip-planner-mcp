@@ -1,0 +1,10 @@
+{
+  "name": "halong-bay-cruise-planner",
+  "version": "1.0.0",
+  "description": "Halong, Lan Ha and Bai Tu Long Bay cruises: bays compared, official fees, months and storm stops.",
+  "mcpServers": {
+    "halong-bay-cruise-planner": {
+      "httpUrl": "https://halongbaycruise.info/mcp?src=mcp"
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "halong-bay-cruise-planner": {
+      "type": "http",
+      "url": "https://halongbaycruise.info/mcp?src=mcp"
+    }
+  }
+}
